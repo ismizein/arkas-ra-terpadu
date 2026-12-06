@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Every school-scoped table carries school_id; RLS uses has_school_role()/is_school_member() so data stays separated per school (multi-school ready).
+- Roles live in user_roles per school with optional expires_at (external read-only access expiry); never on profiles.
+- Accounts other than the first operator are created by an operator via the createSchoolUser server function (admin client), not public signup.
+- Important actions call logActivity() from src/lib/session.ts.
+- All UI copy is Bahasa Indonesia.

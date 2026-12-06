@@ -10,33 +10,154 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedArsipRouteImport } from './routes/_authenticated/arsip'
+import { Route as AuthenticatedBkuRouteImport } from './routes/_authenticated/bku'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedLaporanRouteImport } from './routes/_authenticated/laporan'
+import { Route as AuthenticatedPenerimaanRouteImport } from './routes/_authenticated/penerimaan'
+import { Route as AuthenticatedPengaturanRouteImport } from './routes/_authenticated/pengaturan'
+import { Route as AuthenticatedRealisasiRouteImport } from './routes/_authenticated/realisasi'
+import { Route as AuthenticatedRkasRouteImport } from './routes/_authenticated/rkas'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedArsipRoute = AuthenticatedArsipRouteImport.update({
+  id: '/arsip',
+  path: '/arsip',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBkuRoute = AuthenticatedBkuRouteImport.update({
+  id: '/bku',
+  path: '/bku',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLaporanRoute = AuthenticatedLaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPenerimaanRoute = AuthenticatedPenerimaanRouteImport.update({
+  id: '/penerimaan',
+  path: '/penerimaan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPengaturanRoute = AuthenticatedPengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRealisasiRoute = AuthenticatedRealisasiRouteImport.update({
+  id: '/realisasi',
+  path: '/realisasi',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRkasRoute = AuthenticatedRkasRouteImport.update({
+  id: '/rkas',
+  path: '/rkas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/arsip': typeof AuthenticatedArsipRoute
+  '/bku': typeof AuthenticatedBkuRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/laporan': typeof AuthenticatedLaporanRoute
+  '/penerimaan': typeof AuthenticatedPenerimaanRoute
+  '/pengaturan': typeof AuthenticatedPengaturanRoute
+  '/realisasi': typeof AuthenticatedRealisasiRoute
+  '/rkas': typeof AuthenticatedRkasRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/arsip': typeof AuthenticatedArsipRoute
+  '/bku': typeof AuthenticatedBkuRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/laporan': typeof AuthenticatedLaporanRoute
+  '/penerimaan': typeof AuthenticatedPenerimaanRoute
+  '/pengaturan': typeof AuthenticatedPengaturanRoute
+  '/realisasi': typeof AuthenticatedRealisasiRoute
+  '/rkas': typeof AuthenticatedRkasRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/arsip': typeof AuthenticatedArsipRoute
+  '/_authenticated/bku': typeof AuthenticatedBkuRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/laporan': typeof AuthenticatedLaporanRoute
+  '/_authenticated/penerimaan': typeof AuthenticatedPenerimaanRoute
+  '/_authenticated/pengaturan': typeof AuthenticatedPengaturanRoute
+  '/_authenticated/realisasi': typeof AuthenticatedRealisasiRoute
+  '/_authenticated/rkas': typeof AuthenticatedRkasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/arsip'
+    | '/bku'
+    | '/dashboard'
+    | '/laporan'
+    | '/penerimaan'
+    | '/pengaturan'
+    | '/realisasi'
+    | '/rkas'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/arsip'
+    | '/bku'
+    | '/dashboard'
+    | '/laporan'
+    | '/penerimaan'
+    | '/pengaturan'
+    | '/realisasi'
+    | '/rkas'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/arsip'
+    | '/_authenticated/bku'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/laporan'
+    | '/_authenticated/penerimaan'
+    | '/_authenticated/pengaturan'
+    | '/_authenticated/realisasi'
+    | '/_authenticated/rkas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +169,108 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/arsip': {
+      id: '/_authenticated/arsip'
+      path: '/arsip'
+      fullPath: '/arsip'
+      preLoaderRoute: typeof AuthenticatedArsipRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bku': {
+      id: '/_authenticated/bku'
+      path: '/bku'
+      fullPath: '/bku'
+      preLoaderRoute: typeof AuthenticatedBkuRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/laporan': {
+      id: '/_authenticated/laporan'
+      path: '/laporan'
+      fullPath: '/laporan'
+      preLoaderRoute: typeof AuthenticatedLaporanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/penerimaan': {
+      id: '/_authenticated/penerimaan'
+      path: '/penerimaan'
+      fullPath: '/penerimaan'
+      preLoaderRoute: typeof AuthenticatedPenerimaanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pengaturan': {
+      id: '/_authenticated/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof AuthenticatedPengaturanRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/realisasi': {
+      id: '/_authenticated/realisasi'
+      path: '/realisasi'
+      fullPath: '/realisasi'
+      preLoaderRoute: typeof AuthenticatedRealisasiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rkas': {
+      id: '/_authenticated/rkas'
+      path: '/rkas'
+      fullPath: '/rkas'
+      preLoaderRoute: typeof AuthenticatedRkasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedArsipRoute: typeof AuthenticatedArsipRoute
+  AuthenticatedBkuRoute: typeof AuthenticatedBkuRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedLaporanRoute: typeof AuthenticatedLaporanRoute
+  AuthenticatedPenerimaanRoute: typeof AuthenticatedPenerimaanRoute
+  AuthenticatedPengaturanRoute: typeof AuthenticatedPengaturanRoute
+  AuthenticatedRealisasiRoute: typeof AuthenticatedRealisasiRoute
+  AuthenticatedRkasRoute: typeof AuthenticatedRkasRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedArsipRoute: AuthenticatedArsipRoute,
+  AuthenticatedBkuRoute: AuthenticatedBkuRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedLaporanRoute: AuthenticatedLaporanRoute,
+  AuthenticatedPenerimaanRoute: AuthenticatedPenerimaanRoute,
+  AuthenticatedPengaturanRoute: AuthenticatedPengaturanRoute,
+  AuthenticatedRealisasiRoute: AuthenticatedRealisasiRoute,
+  AuthenticatedRkasRoute: AuthenticatedRkasRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
