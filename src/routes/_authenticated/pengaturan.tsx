@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionQuery, ROLE_LABEL, logActivity, type AppRole } from "@/lib/session";
+import { SchoolProfile } from "@/components/app/school-profile";
 import { createSchoolUser, removeSchoolRole } from "@/lib/users.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,6 +69,7 @@ function Pengaturan() {
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-bold">Pengaturan</h1>
+      <SchoolProfile ctx={ctx} />
       {isOp ? <UsersSection schoolId={ctx.schoolId} /> : (
         <p className="text-sm text-muted-foreground">Pengelolaan pengguna hanya untuk Operator Sekolah.</p>
       )}

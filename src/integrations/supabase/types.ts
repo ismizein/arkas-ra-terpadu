@@ -56,6 +56,57 @@ export type Database = {
           },
         ]
       }
+      fund_receipts: {
+        Row: {
+          bukti_path: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          jumlah: number
+          keterangan: string | null
+          school_id: string
+          sumber: string
+          tahap: string
+          tahun: number
+          tanggal: string
+        }
+        ComputedFields: never
+        Insert: {
+          bukti_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          jumlah: number
+          keterangan?: string | null
+          school_id: string
+          sumber: string
+          tahap?: string
+          tahun: number
+          tanggal: string
+        }
+        Update: {
+          bukti_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          jumlah?: number
+          keterangan?: string | null
+          school_id?: string
+          sumber?: string
+          tahap?: string
+          tahun?: number
+          tanggal?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fund_receipts_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
