@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Landmark } from "lucide-react";
 
@@ -36,6 +37,29 @@ const signUpSchema = z.object({
 function AuthPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotBusy, setForgotBusy] = useState(false);
+
+  async function onForgotPassword(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+    const parsed = z.string().trim().email("Email tidak valid").safeParse(email);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Email tidak valid");
+      return;
+    }
+    setForgotBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setForgotBusy(false);
+    if (error) {
+      toast.error("Tautan gagal dikirim. Periksa email Anda lalu coba kembali.");
+      return;
+    }
+    setForgotOpen(false);
+    toast.success("Jika email terdaftar, tautan pengaturan ulang sandi akan dikirim ke email tersebut.");
+  }
 
   async function onSignIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -96,6 +120,9 @@ function AuthPage() {
                   <Input id="si-pass" name="password" type="password" autoComplete="current-password" required />
                 </div>
                 <Button type="submit" className="w-full" disabled={busy}>Masuk</Button>
+                <Button type="button" variant="link" className="h-auto w-full p-0 text-xs" onClick={() => setForgotOpen(true)}>
+                  Lupa sandi?
+                </Button>
               </form>
             </TabsContent>
             <TabsContent value="daftar">
@@ -122,6 +149,25 @@ function AuthPage() {
           </Tabs>
         </div>
       </div>
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Lupa sandi</DialogTitle>
+            <DialogDescription>
+              Masukkan email yang digunakan saat mendaftar. Kami akan mengirim tautan untuk membuat sandi baru.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={onForgotPassword} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="forgot-email">Email terdaftar</Label>
+              <Input id="forgot-email" name="email" type="email" autoComplete="email" required autoFocus />
+            </div>
+            <Button type="submit" className="w-full" disabled={forgotBusy}>
+              {forgotBusy ? "Mengirim…" : "Kirim Tautan ke Email"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
