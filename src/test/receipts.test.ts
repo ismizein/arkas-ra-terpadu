@@ -5,6 +5,7 @@ const ok = { sumber: "BOP", tahap: "Tahap 1", tanggal: "2026-02-12", jumlah: "19
 
 describe("Penerimaan dana", () => {
   it("menerima data valid", () => expect(receiptSchema.safeParse(ok).success).toBe(true));
+  it("menerima sumber dana BOSP", () => expect(receiptSchema.safeParse({ ...ok, sumber: "BOSP" }).success).toBe(true));
   it("menolak jumlah 0 atau negatif", () => {
     expect(receiptSchema.safeParse({ ...ok, jumlah: "0" }).success).toBe(false);
     expect(receiptSchema.safeParse({ ...ok, jumlah: "-5" }).success).toBe(false);

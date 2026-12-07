@@ -39,6 +39,7 @@ export const Route = createFileRoute("/_authenticated/penerimaan")({
 const receiptsQuery = (schoolId: string) =>
   queryOptions({
     queryKey: ["receipts", schoolId],
+    enabled: Boolean(schoolId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("fund_receipts").select("*").eq("school_id", schoolId).order("tanggal", { ascending: false });
@@ -133,7 +134,44 @@ function Penerimaan() {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border bg-card">
+      <div className="space-y-3 md:hidden">
+        {isLoading && <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Memuat…</p>}
+        {!isLoading && shown.length === 0 && (
+          <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Belum ada data penerimaan.</p>
+        )}
+        {shown.map((r) => (
+          <article key={r.id} className="rounded-2xl border bg-card p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm text-muted-foreground">{tanggal(r.tanggal)}</span>
+              <Badge variant="secondary">{r.sumber}</Badge>
+            </div>
+            <p className="mt-3 text-sm font-medium">{r.keterangan || "Tanpa keterangan"}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{r.tahap}</p>
+            <p className="mt-3 text-lg font-bold">{rupiah(Number(r.jumlah))}</p>
+            {(r.bukti_path || canEdit) && (
+              <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
+                {r.bukti_path && (
+                  <Button size="sm" variant="outline" onClick={() => void openBukti(r.bukti_path!)}>
+                    <Paperclip className="size-4" /> Lihat bukti
+                  </Button>
+                )}
+                {canEdit && (
+                  <>
+                    <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
+                      <Pencil className="size-4" /> Ubah
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setDeleting(r)}>
+                      <Trash2 className="size-4 text-destructive" /> Hapus
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-2xl border bg-card md:block">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted text-left text-muted-foreground">
             <tr><th className="p-3">Tanggal</th><th className="p-3">Sumber</th><th className="p-3">Tahap</th><th className="p-3">Keterangan</th><th className="p-3 text-right">Jumlah</th><th className="p-3" /></tr>
@@ -235,7 +273,7 @@ function ReceiptDialog({ row, onClose }: { row: Receipt | null; onClose: () => v
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{row ? "Ubah Penerimaan" : "Tambah Penerimaan"}</DialogTitle></DialogHeader>
         <form onSubmit={onSubmit} className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="r-sumber">Sumber dana</Label>
               <select id="r-sumber" name="sumber" defaultValue={row?.sumber ?? "BOP"} className="h-9 w-full rounded-md border bg-card px-3 text-sm">
@@ -249,7 +287,7 @@ function ReceiptDialog({ row, onClose }: { row: Receipt | null; onClose: () => v
               </select>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5"><Label htmlFor="r-tgl">Tanggal</Label><Input id="r-tgl" name="tanggal" type="date" required defaultValue={row?.tanggal ?? ""} /></div>
             <div className="space-y-1.5"><Label htmlFor="r-jml">Jumlah (Rp)</Label><Input id="r-jml" name="jumlah" type="number" inputMode="numeric" min={1} step={1} required defaultValue={row ? Number(row.jumlah) : ""} /></div>
           </div>

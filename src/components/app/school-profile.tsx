@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 export const schoolQuery = (id: string) =>
   queryOptions({
     queryKey: ["school", id],
+    enabled: Boolean(id),
     queryFn: async () => {
       const { data, error } = await supabase.from("schools").select("*").eq("id", id).single();
       if (error) throw error;
