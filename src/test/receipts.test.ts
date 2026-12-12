@@ -11,6 +11,10 @@ describe("Penerimaan dana", () => {
     expect(receiptSchema.safeParse({ ...ok, jumlah: "-5" }).success).toBe(false);
   });
   it("menolak tanggal kosong", () => expect(receiptSchema.safeParse({ ...ok, tanggal: "" }).success).toBe(false));
+  it("menolak tanggal yang tidak ada di kalender", () => {
+    expect(receiptSchema.safeParse({ ...ok, tanggal: "2026-02-30" }).success).toBe(false);
+    expect(receiptSchema.safeParse({ ...ok, tanggal: "2028-02-29" }).success).toBe(true);
+  });
 });
 
 describe("Profil sekolah", () => {

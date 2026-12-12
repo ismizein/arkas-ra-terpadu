@@ -6,7 +6,7 @@ export const TAHAP = ["Tahap 1", "Tahap 2", "Tahap 3", "Tahap 4"] as const;
 export const receiptSchema = z.object({
   sumber: z.enum(SUMBER, { message: "Pilih sumber dana" }),
   tahap: z.enum(TAHAP, { message: "Pilih tahap" }),
-  tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal wajib diisi"),
+  tanggal: z.iso.date("Tanggal tidak valid"),
   jumlah: z.coerce.number({ message: "Jumlah harus angka" }).positive("Jumlah harus lebih dari 0").max(10_000_000_000, "Jumlah terlalu besar"),
   keterangan: z.string().trim().max(500, "Keterangan maksimal 500 karakter"),
 });

@@ -52,7 +52,7 @@ function Penerimaan() {
   const { data: ctx } = useSuspenseQuery(sessionQuery);
   const schoolId = ctx?.schoolId ?? "";
   const canEdit = !!ctx && (ctx.roles.includes("operator") || ctx.roles.includes("bendahara"));
-  const { data: rows = [], isLoading } = useQuery(receiptsQuery(schoolId));
+  const { data: rows = [], isLoading, isError, refetch } = useQuery(receiptsQuery(schoolId));
   const qc = useQueryClient();
 
   const years = useMemo(() => [...new Set(rows.map((r) => r.tahun))].sort((a, b) => b - a), [rows]);
@@ -77,17 +77,18 @@ function Penerimaan() {
 
   const del = useMutation({
     mutationFn: async (r: Receipt) => {
-      if (r.bukti_path) await supabase.storage.from("dokumen").remove([r.bukti_path]);
       const { error } = await supabase.from("fund_receipts").delete().eq("id", r.id);
       if (error) throw error;
+      if (r.bukti_path) await supabase.storage.from("dokumen").remove([r.bukti_path]);
       return r;
     },
     onSuccess: async (r) => {
+      setDeleting(null);
       toast.success("Penerimaan dihapus");
       if (ctx) await logActivity(ctx, "Menghapus penerimaan", "Penerimaan Dana", { sumber: r.sumber, jumlah: Number(r.jumlah) });
       void qc.invalidateQueries({ queryKey: ["receipts", schoolId] });
     },
-    onError: () => toast.error("Gagal menghapus"),
+    onError: () => toast.error("Penerimaan gagal dihapus. Data dan buktinya tetap tersimpan."),
   });
 
   async function openBukti(path: string) {
@@ -134,9 +135,16 @@ function Penerimaan() {
         </select>
       </div>
 
+      {isError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4">
+          <p className="text-sm">Data penerimaan gagal dimuat. Periksa koneksi lalu coba lagi.</p>
+          <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>Coba lagi</Button>
+        </div>
+      )}
+
       <div className="space-y-3 md:hidden">
         {isLoading && <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Memuat…</p>}
-        {!isLoading && shown.length === 0 && (
+        {!isLoading && !isError && shown.length === 0 && (
           <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Belum ada data penerimaan.</p>
         )}
         {shown.map((r) => (
@@ -178,7 +186,7 @@ function Penerimaan() {
           </thead>
           <tbody>
             {isLoading && <tr><td colSpan={6} className="p-4 text-muted-foreground">Memuat…</td></tr>}
-            {!isLoading && shown.length === 0 && <tr><td colSpan={6} className="p-4 text-muted-foreground">Belum ada data penerimaan.</td></tr>}
+            {!isLoading && !isError && shown.length === 0 && <tr><td colSpan={6} className="p-4 text-muted-foreground">Belum ada data penerimaan.</td></tr>}
             {shown.map((r) => (
               <tr key={r.id} className="border-t">
                 <td className="p-3 whitespace-nowrap">{tanggal(r.tanggal)}</td>
@@ -212,7 +220,7 @@ function Penerimaan() {
       {editing && ctx?.schoolId && (
         <ReceiptDialog key={editing === "new" ? "new" : editing.id} row={editing === "new" ? null : editing} onClose={() => setEditing(null)} />
       )}
-      <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
+      <AlertDialog open={!!deleting} onOpenChange={(o) => !o && !del.isPending && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Hapus penerimaan ini?</AlertDialogTitle>
@@ -221,8 +229,16 @@ function Penerimaan() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
-            <AlertDialogAction onClick={() => deleting && del.mutate(deleting)}>Hapus</AlertDialogAction>
+            <AlertDialogCancel disabled={del.isPending}>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={del.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                if (deleting) del.mutate(deleting);
+              }}
+            >
+              {del.isPending ? "Menghapus…" : "Hapus"}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -234,6 +250,7 @@ function ReceiptDialog({ row, onClose }: { row: Receipt | null; onClose: () => v
   const { data: ctx } = useSuspenseQuery(sessionQuery);
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -247,21 +264,42 @@ function ReceiptDialog({ row, onClose }: { row: Receipt | null; onClose: () => v
     const file = f.get("bukti");
     setBusy(true);
     let bukti_path = row?.bukti_path ?? null;
+    let uploadedPath: string | null = null;
     if (file instanceof File && file.size > 0) {
-      if (file.size > 10 * 1024 * 1024) { setBusy(false); toast.error("Ukuran bukti maksimal 10 MB"); return; }
-      const ext = file.name.split(".").pop() ?? "bin";
+      if (file.size > 10 * 1024 * 1024) {
+        setBusy(false);
+        toast.error("Ukuran bukti maksimal 10 MB");
+        return;
+      }
+      if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
+        setBusy(false);
+        toast.error("Bukti harus berupa foto atau PDF");
+        return;
+      }
+      const rawExt = file.name.split(".").pop() ?? "";
+      const ext = rawExt.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
       const path = `${ctx.schoolId}/penerimaan/${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage.from("dokumen").upload(path, file);
-      if (error) { setBusy(false); toast.error("Gagal mengunggah bukti (hanya foto/PDF)"); return; }
-      if (row?.bukti_path) await supabase.storage.from("dokumen").remove([row.bukti_path]);
+      if (error) {
+        setBusy(false);
+        toast.error("Gagal mengunggah bukti. Data penerimaan belum disimpan.");
+        return;
+      }
+      uploadedPath = path;
       bukti_path = path;
     }
     const values = { ...parsed.data, keterangan: parsed.data.keterangan || null, tahun: Number(parsed.data.tanggal.slice(0, 4)), bukti_path };
     const { error } = row
       ? await supabase.from("fund_receipts").update(values).eq("id", row.id)
       : await supabase.from("fund_receipts").insert({ ...values, school_id: ctx.schoolId, created_by: ctx.userId });
+    if (error) {
+      if (uploadedPath) await supabase.storage.from("dokumen").remove([uploadedPath]);
+      setBusy(false);
+      toast.error("Penerimaan gagal disimpan. Periksa koneksi lalu coba lagi.");
+      return;
+    }
+    if (row?.bukti_path && uploadedPath) await supabase.storage.from("dokumen").remove([row.bukti_path]);
     setBusy(false);
-    if (error) { toast.error("Gagal menyimpan"); return; }
     toast.success(row ? "Penerimaan diperbarui" : "Penerimaan ditambahkan");
     await logActivity(ctx, row ? "Mengubah penerimaan" : "Menambah penerimaan", "Penerimaan Dana", { sumber: values.sumber, tahap: values.tahap, jumlah: values.jumlah });
     void qc.invalidateQueries({ queryKey: ["receipts", ctx.schoolId] });
@@ -269,7 +307,7 @@ function ReceiptDialog({ row, onClose }: { row: Receipt | null; onClose: () => v
   }
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{row ? "Ubah Penerimaan" : "Tambah Penerimaan"}</DialogTitle></DialogHeader>
         <form onSubmit={onSubmit} className="space-y-3">
@@ -288,7 +326,7 @@ function ReceiptDialog({ row, onClose }: { row: Receipt | null; onClose: () => v
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5"><Label htmlFor="r-tgl">Tanggal</Label><Input id="r-tgl" name="tanggal" type="date" required defaultValue={row?.tanggal ?? ""} /></div>
+            <div className="space-y-1.5"><Label htmlFor="r-tgl">Tanggal</Label><Input id="r-tgl" name="tanggal" type="date" required defaultValue={row?.tanggal ?? today} /></div>
             <div className="space-y-1.5"><Label htmlFor="r-jml">Jumlah (Rp)</Label><Input id="r-jml" name="jumlah" type="number" inputMode="numeric" min={1} step={1} required defaultValue={row ? Number(row.jumlah) : ""} /></div>
           </div>
           <div className="space-y-1.5"><Label htmlFor="r-ket">Keterangan</Label><Textarea id="r-ket" name="keterangan" maxLength={500} defaultValue={row?.keterangan ?? ""} /></div>
@@ -297,7 +335,7 @@ function ReceiptDialog({ row, onClose }: { row: Receipt | null; onClose: () => v
             <Input id="r-bukti" name="bukti" type="file" accept="image/*,application/pdf" />
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
+            <Button type="button" variant="outline" disabled={busy} onClick={onClose}>Batal</Button>
             <Button type="submit" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</Button>
           </DialogFooter>
         </form>
