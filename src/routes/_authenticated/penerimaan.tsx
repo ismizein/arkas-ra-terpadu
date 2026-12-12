@@ -104,7 +104,7 @@ function Penerimaan() {
           <h1 className="text-2xl font-bold">Penerimaan Dana</h1>
           <p className="text-sm text-muted-foreground">Dana BOP/BOSP dan sumber lain yang diterima sekolah</p>
         </div>
-        {canEdit && <Button onClick={() => setEditing("new")}><Plus className="size-4" /> <span className="hidden sm:inline">Tambah</span></Button>}
+        {canEdit && <Button onClick={() => setEditing("new")}><Plus className="size-4" /> Tambah</Button>}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
