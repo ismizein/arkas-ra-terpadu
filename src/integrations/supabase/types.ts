@@ -140,6 +140,159 @@ export type Database = {
           },
         ]
       }
+      rkas: {
+        Row: {
+          catatan_persetujuan: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          school_id: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          tahun: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          catatan_persetujuan?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_id: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          tahun: number
+          updated_at?: string
+        }
+        Update: {
+          catatan_persetujuan?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_id?: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          tahun?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rkas_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rkas_activities: {
+        Row: {
+          created_at: string
+          deskripsi: string | null
+          id: string
+          komponen: string
+          nama: string
+          rkas_id: string
+          school_id: string
+          standar: string
+          tahun: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deskripsi?: string | null
+          id?: string
+          komponen: string
+          nama: string
+          rkas_id: string
+          school_id: string
+          standar: string
+          tahun: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deskripsi?: string | null
+          id?: string
+          komponen?: string
+          nama?: string
+          rkas_id?: string
+          school_id?: string
+          standar?: string
+          tahun?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rkas_activities_rkas_fkey"
+            columns: ["rkas_id", "school_id", "tahun"]
+            isOneToOne: false
+            referencedRelation: "rkas"
+            referencedColumns: ["id", "school_id", "tahun"]
+          },
+        ]
+      }
+      rkas_items: {
+        Row: {
+          activity_id: string
+          created_at: string
+          harga_satuan: number
+          id: string
+          satuan: string
+          school_id: string
+          tahun: number
+          total: number | null
+          updated_at: string
+          uraian: string
+          volume: number
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          created_at?: string
+          harga_satuan: number
+          id?: string
+          satuan: string
+          school_id: string
+          tahun: number
+          total?: never
+          updated_at?: string
+          uraian: string
+          volume: number
+        }
+        Update: {
+          activity_id?: string
+          created_at?: string
+          harga_satuan?: number
+          id?: string
+          satuan?: string
+          school_id?: string
+          tahun?: number
+          total?: never
+          updated_at?: string
+          uraian?: string
+          volume?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rkas_items_activity_fkey"
+            columns: ["activity_id", "school_id", "tahun"]
+            isOneToOne: false
+            referencedRelation: "rkas_activities"
+            referencedColumns: ["id", "school_id", "tahun"]
+          },
+        ]
+      }
       schools: {
         Row: {
           alamat: string | null

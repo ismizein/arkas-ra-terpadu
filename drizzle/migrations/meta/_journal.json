@@ -15,6 +15,20 @@
       "when": 1796568291200,
       "tag": "0001_fund_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797121918502,
+      "tag": "0002_create_rkas_approval_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797121949971,
+      "tag": "0003_optimize_rkas_access",
+      "breakpoints": true
     }
   ]
 }
