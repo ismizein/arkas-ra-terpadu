@@ -29,6 +29,20 @@
       "when": 1797121949971,
       "tag": "0003_optimize_rkas_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797236665987,
+      "tag": "0004_create_realization_documents_shares",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797236702545,
+      "tag": "0005_add_receipt_account",
+      "breakpoints": true
     }
   ]
 }

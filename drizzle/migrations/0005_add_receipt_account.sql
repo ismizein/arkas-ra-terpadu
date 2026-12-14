@@ -1,0 +1,1 @@
+ALTER TABLE public.fund_receipts ADD COLUMN akun text NOT NULL DEFAULT 'Bank' CHECK (akun IN ('Kas','Bank'));

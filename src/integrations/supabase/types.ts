@@ -56,8 +56,120 @@ export type Database = {
           },
         ]
       }
+      cash_transactions: {
+        Row: {
+          activity_id: string
+          bukti_path: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          jumlah: number
+          metode: string
+          nomor_bku: number | null
+          nomor_bukti: string | null
+          penerima: string
+          pph: number
+          ppn: number
+          school_id: string
+          tahun: number
+          tanggal: string
+          updated_at: string
+          uraian: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          bukti_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          jumlah: number
+          metode?: string
+          nomor_bku?: number | null
+          nomor_bukti?: string | null
+          penerima: string
+          pph?: number
+          ppn?: number
+          school_id: string
+          tahun: number
+          tanggal: string
+          updated_at?: string
+          uraian: string
+        }
+        Update: {
+          activity_id?: string
+          bukti_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          jumlah?: number
+          metode?: string
+          nomor_bku?: number | null
+          nomor_bukti?: string | null
+          penerima?: string
+          pph?: number
+          ppn?: number
+          school_id?: string
+          tahun?: number
+          tanggal?: string
+          updated_at?: string
+          uraian?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_transactions_activity_fkey"
+            columns: ["activity_id", "school_id", "tahun"]
+            isOneToOne: false
+            referencedRelation: "rkas_activities"
+            referencedColumns: ["id", "school_id", "tahun"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          file_path: string
+          id: string
+          judul: string
+          kategori: string
+          school_id: string
+          tanggal: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          file_path: string
+          id?: string
+          judul: string
+          kategori: string
+          school_id: string
+          tanggal: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          file_path?: string
+          id?: string
+          judul?: string
+          kategori?: string
+          school_id?: string
+          tanggal?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fund_receipts: {
         Row: {
+          akun: string
           bukti_path: string | null
           created_at: string
           created_by: string | null
@@ -72,6 +184,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          akun?: string
           bukti_path?: string | null
           created_at?: string
           created_by?: string | null
@@ -85,6 +198,7 @@ export type Database = {
           tanggal: string
         }
         Update: {
+          akun?: string
           bukti_path?: string | null
           created_at?: string
           created_by?: string | null
@@ -133,6 +247,51 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_shares: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          label: string
+          revoked_at: string | null
+          school_id: string
+          tahun: number
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          label?: string
+          revoked_at?: string | null
+          school_id: string
+          tahun: number
+          token: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          label?: string
+          revoked_at?: string | null
+          school_id?: string
+          tahun?: number
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_shares_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"

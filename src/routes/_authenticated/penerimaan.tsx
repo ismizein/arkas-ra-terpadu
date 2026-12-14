@@ -6,7 +6,7 @@ import { Plus, Search, Paperclip, Trash2, Pencil, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { sessionQuery, logActivity } from "@/lib/session";
-import { receiptSchema, SUMBER, TAHAP } from "@/lib/receipts";
+import { receiptSchema, SUMBER, TAHAP, AKUN } from "@/lib/receipts";
 import { rupiah, tanggal } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -257,7 +257,7 @@ function ReceiptDialog({ row, onClose }: { row: Receipt | null; onClose: () => v
     if (!ctx?.schoolId) return;
     const f = new FormData(e.currentTarget);
     const parsed = receiptSchema.safeParse({
-      sumber: f.get("sumber"), tahap: f.get("tahap"), tanggal: f.get("tanggal"),
+      sumber: f.get("sumber"), tahap: f.get("tahap"), tanggal: f.get("tanggal"), akun: f.get("akun"),
       jumlah: f.get("jumlah"), keterangan: f.get("keterangan") ?? "",
     });
     if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Data tidak valid"); return; }
@@ -328,6 +328,12 @@ function ReceiptDialog({ row, onClose }: { row: Receipt | null; onClose: () => v
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5"><Label htmlFor="r-tgl">Tanggal</Label><Input id="r-tgl" name="tanggal" type="date" required defaultValue={row?.tanggal ?? today} /></div>
             <div className="space-y-1.5"><Label htmlFor="r-jml">Jumlah (Rp)</Label><Input id="r-jml" name="jumlah" type="number" inputMode="numeric" min={1} step={1} required defaultValue={row ? Number(row.jumlah) : ""} /></div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="r-akun">Masuk ke</Label>
+            <select id="r-akun" name="akun" defaultValue={row?.akun ?? "Bank"} className="h-9 w-full rounded-md border bg-card px-3 text-sm">
+              {AKUN.map((akun) => <option key={akun}>{akun}</option>)}
+            </select>
           </div>
           <div className="space-y-1.5"><Label htmlFor="r-ket">Keterangan</Label><Textarea id="r-ket" name="keterangan" maxLength={500} defaultValue={row?.keterangan ?? ""} /></div>
           <div className="space-y-1.5">
