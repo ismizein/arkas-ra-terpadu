@@ -131,7 +131,7 @@ function RkasPage() {
 
   const canOperate = !!ctx?.roles.includes("operator");
   const canReview = !!ctx?.roles.includes("kepala");
-  const editable = canOperate && !!rkas && (rkas.status === "draft" || rk as.status === "ditolak");
+  const editable = canOperate && !!rkas && (rkas.status === "draft" || rkas.status === "ditolak");
   const activities = useMemo<ActivityWithItems[]>(() => {
     return (rkas?.activities ?? [])
       .map((activity) => ({ ...activity, items: [...activity.items].sort((a, b) => a.created_at.localeCompare(b.created_at)) }))
