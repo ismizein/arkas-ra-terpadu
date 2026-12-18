@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionQuery, ROLE_LABEL, logActivity, type AppRole } from "@/lib/session";
 import { SchoolProfile } from "@/components/app/school-profile";
+import { ReportShares } from "@/components/app/report-shares";
 import { createSchoolUser, removeSchoolRole } from "@/lib/users.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,6 +74,7 @@ function Pengaturan() {
       {isOp ? <UsersSection schoolId={ctx.schoolId} /> : (
         <p className="text-sm text-muted-foreground">Pengelolaan pengguna hanya untuk Operator Sekolah.</p>
       )}
+      {isOp && <ReportShares schoolId={ctx.schoolId} />}
       {canLogs && <LogsSection schoolId={ctx.schoolId} />}
     </div>
   );

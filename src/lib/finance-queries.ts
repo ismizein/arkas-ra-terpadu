@@ -15,11 +15,12 @@ export const financeQuery = (schoolId: string, tahun: number) => queryOptions({
     ]);
     const error = schoolResult.error ?? receiptsResult.error ?? plansResult.error ?? transactionsResult.error;
     if (error) throw error;
+    if (!schoolResult.data) throw new Error("Profil sekolah tidak ditemukan");
     return {
       school: schoolResult.data,
-      receipts: receiptsResult.data,
-      plans: plansResult.data as RkasDetail[],
-      transactions: transactionsResult.data as FinanceData["transactions"],
+      receipts: receiptsResult.data ?? [],
+      plans: (plansResult.data ?? []) as RkasDetail[],
+      transactions: (transactionsResult.data ?? []) as FinanceData["transactions"],
     };
   },
 });
@@ -37,10 +38,10 @@ export const financeYearsQuery = (schoolId: string) => queryOptions({
     const error = school.error ?? receipts.error ?? plans.error ?? transactions.error;
     if (error) throw error;
     return [...new Set([
-      school.data.tahun_anggaran,
-      ...receipts.data.map((row) => row.tahun),
-      ...plans.data.map((row) => row.tahun),
-      ...transactions.data.map((row) => row.tahun),
+      school.data?.tahun_anggaran ?? new Date().getFullYear(),
+      ...(receipts.data ?? []).map((row) => row.tahun),
+      ...(plans.data ?? []).map((row) => row.tahun),
+      ...(transactions.data ?? []).map((row) => row.tahun),
     ])].sort((a, b) => b - a);
   },
 });

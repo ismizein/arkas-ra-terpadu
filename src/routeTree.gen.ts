@@ -21,6 +21,7 @@ import { Route as AuthenticatedPenerimaanRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPengaturanRouteImport } from './routes/_authenticated/pengaturan'
 import { Route as AuthenticatedRealisasiRouteImport } from './routes/_authenticated/realisasi'
 import { Route as AuthenticatedRkasRouteImport } from './routes/_authenticated/rkas'
+import { Route as RingkasanTokenRouteImport } from './routes/ringkasan.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,6 +82,11 @@ const AuthenticatedRkasRoute = AuthenticatedRkasRouteImport.update({
   path: '/rkas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const RingkasanTokenRoute = RingkasanTokenRouteImport.update({
+  id: '/ringkasan/$token',
+  path: '/ringkasan/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/realisasi': typeof AuthenticatedRealisasiRoute
   '/rkas': typeof AuthenticatedRkasRoute
+  '/ringkasan/$token': typeof RingkasanTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/pengaturan': typeof AuthenticatedPengaturanRoute
   '/realisasi': typeof AuthenticatedRealisasiRoute
   '/rkas': typeof AuthenticatedRkasRoute
+  '/ringkasan/$token': typeof RingkasanTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/_authenticated/pengaturan': typeof AuthenticatedPengaturanRoute
   '/_authenticated/realisasi': typeof AuthenticatedRealisasiRoute
   '/_authenticated/rkas': typeof AuthenticatedRkasRoute
+  '/ringkasan/$token': typeof RingkasanTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/pengaturan'
     | '/realisasi'
     | '/rkas'
+    | '/ringkasan/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/pengaturan'
     | '/realisasi'
     | '/rkas'
+    | '/ringkasan/$token'
   id:
     | '__root__'
     | '/'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pengaturan'
     | '/_authenticated/realisasi'
     | '/_authenticated/rkas'
+    | '/ringkasan/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +183,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RingkasanTokenRoute: typeof RingkasanTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRkasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/ringkasan/$token': {
+      id: '/ringkasan/$token'
+      path: '/ringkasan/$token'
+      fullPath: '/ringkasan/$token'
+      preLoaderRoute: typeof RingkasanTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -292,6 +312,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RingkasanTokenRoute: RingkasanTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
